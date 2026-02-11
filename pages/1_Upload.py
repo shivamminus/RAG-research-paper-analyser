@@ -13,16 +13,16 @@ from config import UPLOADS_DIR
 
 st.set_page_config(
     page_title="Upload Documents - RAG Analyzer",
-    page_icon="📄",
+    page_icon="page_facing_up",
     layout="wide",
 )
 
-st.title("📄 Upload & Process Documents")
+st.title("Upload & Process Documents")
 st.markdown("Upload research papers and process them into searchable embeddings.")
 
 # Initialize components if not already done
 if "embedding_model" not in st.session_state or st.session_state.embedding_model is None:
-    st.warning("⚠️ Components not initialized. Please go to the main page and click 'Initialize Components'.")
+    st.warning("Components not initialized. Please go to the main page and click 'Initialize Components'.")
     if st.button("Go to Main Page"):
         st.switch_page("app.py")
     st.stop()
@@ -49,12 +49,12 @@ def main():
             st.metric("Type", "PDF")
         
         # Process button
-        if st.button("🚀 Process Document", type="primary", use_container_width=True):
+        if st.button("Process Document", type="primary", use_container_width=True):
             process_uploaded_document(uploaded_file)
     
     # Show existing documents
     st.markdown("---")
-    st.markdown("### 📚 Processed Documents")
+    st.markdown("### Processed Documents")
     
     show_processed_documents()
 
@@ -92,7 +92,7 @@ def process_uploaded_document(uploaded_file):
         
         # Success message with stats
         st.success(f"""
-        ✅ Successfully processed **{uploaded_file.name}**
+        Successfully processed **{uploaded_file.name}**
         
         | Metric | Value |
         |--------|-------|
@@ -102,7 +102,7 @@ def process_uploaded_document(uploaded_file):
         """)
         
         # Show sample chunks
-        with st.expander("📖 Preview First 3 Chunks"):
+        with st.expander("Preview First 3 Chunks"):
             for i, chunk in enumerate(chunk_texts[:3]):
                 st.markdown(f"**Chunk {i+1}:**")
                 st.text(chunk[:300] + "..." if len(chunk) > 300 else chunk)
@@ -147,13 +147,13 @@ def show_processed_documents():
         col1, col2, col3, col4 = st.columns([3, 1, 1, 1])
         
         with col1:
-            st.markdown(f"📄 **{source}**")
+            st.markdown(f"**{source}**")
         with col2:
             st.caption(f"{info['chunks']} chunks")
         with col3:
             st.caption(f"{len(info['pages'])} pages")
         with col4:
-            if st.button("🗑️", key=f"del_{source}", help=f"Delete {source}"):
+            if st.button("X", key=f"del_{source}", help=f"Delete {source}"):
                 st.session_state.vector_store.delete_by_metadata({"source": source})
                 st.success(f"Deleted {source}")
                 st.rerun()

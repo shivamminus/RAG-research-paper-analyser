@@ -21,7 +21,7 @@ from config import (
 # Page configuration
 st.set_page_config(
     page_title="RAG Research Paper Analyzer",
-    page_icon="📚",
+    page_icon="books",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -117,7 +117,7 @@ def main():
     
     # Sidebar
     with st.sidebar:
-        st.markdown("## 📚 RAG Paper Analyzer")
+        st.markdown("## RAG Paper Analyzer")
         st.markdown("---")
         
         # System Status
@@ -131,13 +131,13 @@ def main():
         }
         
         for component, loaded in components_loaded.items():
-            status = "🟢" if loaded else "🔴"
+            status = "[OK]" if loaded else "[--]"
             st.markdown(f"{status} {component}")
         
         st.markdown("---")
         
         # Initialize button
-        if st.button("🔄 Initialize Components", use_container_width=True):
+        if st.button("Initialize Components", use_container_width=True):
             with st.spinner("Loading components..."):
                 try:
                     st.session_state.embedding_model = load_embedding_model()
@@ -152,7 +152,7 @@ def main():
         st.markdown("---")
         
         # Configuration info
-        with st.expander("⚙️ Configuration"):
+        with st.expander("Configuration"):
             st.markdown(f"**Embedding Model:** {EMBEDDING_CONFIG['model_name']}")
             st.markdown(f"**LLM Model:** {LLM_CONFIG['model']}")
             st.markdown(f"**Vector DB:** ChromaDB")
@@ -160,16 +160,16 @@ def main():
         
         # Stats
         if st.session_state.vector_store:
-            with st.expander("📊 Database Stats"):
+            with st.expander("Database Stats"):
                 stats = st.session_state.vector_store.get_stats()
                 st.markdown(f"**Documents:** {stats['document_count']}")
     
     # Main content area
-    st.markdown('<p class="main-header">📚 RAG Research Paper Analyzer</p>', unsafe_allow_html=True)
+    st.markdown('<p class="main-header">RAG Research Paper Analyzer</p>', unsafe_allow_html=True)
     st.markdown('<p class="sub-header">Upload research papers, visualize embeddings, and chat with your documents using local AI</p>', unsafe_allow_html=True)
     
     # Main tabs
-    tab1, tab2, tab3 = st.tabs(["📄 Upload & Process", "📊 Visualization", "💬 Chat"])
+    tab1, tab2, tab3 = st.tabs(["Upload & Process", "Visualization", "Chat"])
     
     # Tab 1: Upload & Process
     with tab1:
@@ -189,7 +189,7 @@ def upload_page():
     st.markdown("### Upload Research Paper")
     
     if st.session_state.embedding_model is None:
-        st.warning("⚠️ Please initialize components from the sidebar first.")
+        st.warning("Please initialize components from the sidebar first.")
         return
     
     # File uploader
@@ -207,7 +207,7 @@ def upload_page():
             st.markdown(f"**Size:** {uploaded_file.size / 1024:.1f} KB")
         
         with col2:
-            process_btn = st.button("🔄 Process Document", type="primary", use_container_width=True)
+            process_btn = st.button("Process Document", type="primary", use_container_width=True)
         
         if process_btn:
             process_document(uploaded_file)
@@ -228,13 +228,13 @@ def upload_page():
             
             if sources:
                 for source in sources:
-                    with st.expander(f"📄 {source}"):
+                    with st.expander(f"{source}"):
                         # Count chunks for this source
                         chunk_count = sum(1 for m in all_docs["metadatas"] if m and m.get("source") == source)
                         st.markdown(f"**Chunks:** {chunk_count}")
                         
                         # Delete button
-                        if st.button(f"🗑️ Delete", key=f"delete_{source}"):
+                        if st.button(f"Delete", key=f"delete_{source}"):
                             st.session_state.vector_store.delete_by_metadata({"source": source})
                             st.success(f"Deleted {source}")
                             st.rerun()
@@ -290,7 +290,7 @@ def process_document(uploaded_file):
         
         # Show summary
         st.success(f"""
-        ✅ **Document processed successfully!**
+        **Document processed successfully!**
         - **Chunks created:** {len(chunk_texts)}
         - **Embedding dimension:** {embeddings.shape[1]}
         - **Stored in database:** Yes
@@ -311,13 +311,14 @@ def visualization_page():
     st.markdown("### Embedding Visualization")
     
     if st.session_state.vector_store is None:
-        st.warning("⚠️ Please initialize components from the sidebar first.")
+        st.warning("Please initialize components from the sidebar first.")
         return
     
     # Get all documents
     all_docs = st.session_state.vector_store.get_all_documents()
     
-    if not all_docs or not all_docs.get("embeddings"):
+    embeddings_list = all_docs.get("embeddings") if all_docs else None
+    if not all_docs or embeddings_list is None or len(embeddings_list) == 0:
         st.info("No embeddings to visualize. Upload and process a document first!")
         return
     
@@ -352,7 +353,7 @@ def visualization_page():
         )
     
     # Generate visualization
-    if st.button("🎨 Generate Visualization", type="primary"):
+    if st.button("Generate Visualization", type="primary"):
         generate_embedding_visualization(
             embeddings, documents, metadatas,
             method, dimensions, color_by
@@ -476,13 +477,13 @@ def chat_page():
     st.markdown("### Chat with Your Documents")
     
     if st.session_state.llm_client is None:
-        st.warning("⚠️ Please initialize components from the sidebar first.")
+        st.warning("Please initialize components from the sidebar first.")
         return
     
     # Check Ollama connection
     if not st.session_state.llm_client.check_connection():
         st.error("""
-        ❌ **Cannot connect to Ollama server.**
+        **Cannot connect to Ollama server.**
         
         Please make sure Ollama is installed and running:
         1. Download from https://ollama.ai/
@@ -492,7 +493,7 @@ def chat_page():
         return
     
     # Chat settings in sidebar-like expander
-    with st.expander("⚙️ Chat Settings", expanded=False):
+    with st.expander("Chat Settings", expanded=False):
         col1, col2 = st.columns(2)
         
         with col1:
@@ -510,7 +511,7 @@ def chat_page():
         with col2:
             num_chunks = st.slider("Context Chunks", 1, 10, 5)
         
-        if st.button("🗑️ Clear Chat History"):
+        if st.button("Clear Chat History"):
             st.session_state.chat_history = []
             st.session_state.llm_client.clear_history()
             st.session_state.current_context = None
@@ -575,7 +576,7 @@ def chat_page():
             st.rerun()
     
     with context_col:
-        st.markdown("#### 📋 Context Window")
+        st.markdown("#### Context Window")
         
         if st.session_state.current_context:
             context = st.session_state.current_context
@@ -599,7 +600,7 @@ def chat_page():
                     st.text(chunk_info["text"])
             
             # Full prompt
-            with st.expander("📝 Full Prompt Sent to LLM"):
+            with st.expander("Full Prompt Sent to LLM"):
                 st.text_area(
                     "Prompt",
                     context.get("full_prompt", ""),

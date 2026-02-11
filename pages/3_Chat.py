@@ -11,11 +11,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 st.set_page_config(
     page_title="Chat - RAG Analyzer",
-    page_icon="💬",
+    page_icon="speech_balloon",
     layout="wide",
 )
 
-st.title("💬 Chat with Your Documents")
+st.title("Chat with Your Documents")
 st.markdown("Ask questions about your research papers with full context visibility.")
 
 
@@ -34,13 +34,13 @@ def main():
     
     # Check components
     if "llm_client" not in st.session_state or st.session_state.llm_client is None:
-        st.warning("⚠️ Components not initialized. Please go to the main page and click 'Initialize Components'.")
+        st.warning("Components not initialized. Please go to the main page and click 'Initialize Components'.")
         st.stop()
     
     # Check Ollama connection
     if not st.session_state.llm_client.check_connection():
         st.error("""
-        ❌ **Cannot connect to Ollama**
+        **Cannot connect to Ollama**
         
         Ollama is required for the chat functionality. Please:
         
@@ -53,7 +53,7 @@ def main():
     
     # Sidebar settings
     with st.sidebar:
-        st.markdown("### ⚙️ Chat Settings")
+        st.markdown("### Chat Settings")
         
         # Model selection
         available_models = st.session_state.llm_client.list_models()
@@ -73,7 +73,7 @@ def main():
         st.markdown("---")
         
         # Retrieval settings
-        st.markdown("### 🔍 Retrieval Settings")
+        st.markdown("### Retrieval Settings")
         num_chunks = st.slider(
             "Number of Context Chunks",
             min_value=1,
@@ -94,7 +94,7 @@ def main():
         st.markdown("---")
         
         # Actions
-        if st.button("🗑️ Clear Conversation", use_container_width=True):
+        if st.button("Clear Conversation", use_container_width=True):
             st.session_state.messages = []
             st.session_state.context_display = None
             st.session_state.retrieval_results = []
@@ -103,7 +103,7 @@ def main():
         
         # Database status
         st.markdown("---")
-        st.markdown("### 📊 Database Status")
+        st.markdown("### Database Status")
         if st.session_state.vector_store:
             doc_count = st.session_state.vector_store.collection.count()
             st.metric("Documents in DB", doc_count)
@@ -124,7 +124,7 @@ def main():
                 with st.chat_message(msg["role"]):
                     st.markdown(msg["content"])
                     if msg["role"] == "assistant" and "sources" in msg:
-                        with st.expander("📚 Sources", expanded=False):
+                        with st.expander("Sources", expanded=False):
                             for i, source in enumerate(msg["sources"]):
                                 st.caption(f"**[{i+1}]** {source['meta'].get('source', 'Unknown')} (p.{source['meta'].get('page_number', '?')})")
         
@@ -133,7 +133,7 @@ def main():
             handle_chat_input(prompt, num_chunks, similarity_threshold)
     
     with context_col:
-        st.markdown("### 📋 Context Window")
+        st.markdown("### Context Window")
         render_context_window()
 
 
@@ -198,7 +198,7 @@ def handle_chat_input(prompt: str, num_chunks: int, threshold: float):
 def render_context_window():
     """Render the context window visualization."""
     if st.session_state.context_display is None:
-        st.info("💡 Ask a question to see how context is retrieved and sent to the LLM.")
+        st.info("Ask a question to see how context is retrieved and sent to the LLM.")
         
         # Show sample questions
         st.markdown("#### Sample Questions")
@@ -214,7 +214,7 @@ def render_context_window():
     token_info = context.get("token_info", {})
     
     # Token usage visualization
-    st.markdown("#### 🎯 Token Usage")
+    st.markdown("#### Token Usage")
     
     estimated = token_info.get("estimated_prompt_tokens", 0)
     window_size = token_info.get("context_window_size", 4096)
@@ -226,7 +226,7 @@ def render_context_window():
     elif utilization < 0.8:
         progress_color = "normal"
     else:
-        st.warning("⚠️ Context window nearly full!")
+        st.warning("Context window nearly full!")
     
     st.progress(utilization)
     
@@ -241,7 +241,7 @@ def render_context_window():
     st.markdown("---")
     
     # Retrieved chunks
-    st.markdown(f"#### 📄 Retrieved Chunks ({context.get('num_chunks', 0)})")
+    st.markdown(f"#### Retrieved Chunks ({context.get('num_chunks', 0)})")
     
     chunks = context.get("chunks", [])
     
@@ -255,14 +255,14 @@ def render_context_window():
             
             # Score indicator
             if score > 0.7:
-                score_emoji = "🟢"
+                score_indicator = "[HIGH]"
             elif score > 0.5:
-                score_emoji = "🟡"
+                score_indicator = "[MED]"
             else:
-                score_emoji = "🟠"
+                score_indicator = "[LOW]"
             
             with st.expander(
-                f"{score_emoji} Chunk {i+1} | Score: {score:.3f} | {meta.get('source', 'Unknown')[:20]}",
+                f"{score_indicator} Chunk {i+1} | Score: {score:.3f} | {meta.get('source', 'Unknown')[:20]}",
                 expanded=(i == 0)
             ):
                 # Metadata
@@ -287,7 +287,7 @@ def render_context_window():
     st.markdown("---")
     
     # Full prompt viewer
-    st.markdown("#### 📝 Full Prompt Sent to LLM")
+    st.markdown("#### Full Prompt Sent to LLM")
     
     full_prompt = context.get("full_prompt", "")
     
@@ -295,13 +295,13 @@ def render_context_window():
         st.code(full_prompt, language="text")
         
         # Copy button
-        if st.button("📋 Copy Prompt"):
+        if st.button("Copy Prompt"):
             st.toast("Use Ctrl+A and Ctrl+C to copy from the code block above")
 
 
 def show_query_analysis(query: str, results: list):
     """Show analysis of the query and retrieval."""
-    st.markdown("#### 🔬 Query Analysis")
+    st.markdown("#### Query Analysis")
     
     col1, col2 = st.columns(2)
     

@@ -15,18 +15,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 st.set_page_config(
     page_title="Visualization - RAG Analyzer",
-    page_icon="📊",
+    page_icon="bar_chart",
     layout="wide",
 )
 
-st.title("📊 Embedding Visualization")
+st.title("Embedding Visualization")
 st.markdown("Explore the semantic space of your research paper embeddings.")
 
 
 def main():
     # Check if components are initialized
     if "vector_store" not in st.session_state or st.session_state.vector_store is None:
-        st.warning("⚠️ Components not initialized. Please go to the main page and click 'Initialize Components'.")
+        st.warning("Components not initialized. Please go to the main page and click 'Initialize Components'.")
         st.stop()
     
     # Get all documents
@@ -93,7 +93,7 @@ def main():
         point_size = st.slider("Point Size", 3, 15, 8)
     
     # Advanced settings
-    with st.expander("⚙️ Advanced Settings"):
+    with st.expander("Advanced Settings"):
         adv_col1, adv_col2 = st.columns(2)
         
         with adv_col1:
@@ -127,7 +127,7 @@ def main():
             )
     
     # Generate button
-    if st.button("🎨 Generate Visualization", type="primary", use_container_width=True):
+    if st.button("Generate Visualization", type="primary", use_container_width=True):
         generate_visualization(
             embeddings, documents, metadatas,
             method, dimensions, color_by, point_size,
@@ -136,7 +136,7 @@ def main():
     
     # Embedding statistics section
     st.markdown("---")
-    st.markdown("### 📈 Embedding Statistics")
+    st.markdown(\"### Embedding Statistics\")
     
     show_embedding_stats(embeddings, metadatas)
 
@@ -257,7 +257,7 @@ def generate_visualization(embeddings, documents, metadatas, method, dimensions,
             st.plotly_chart(fig, use_container_width=True)
             
             # Show cluster analysis
-            st.markdown("#### 🔍 Cluster Analysis")
+            st.markdown("#### Cluster Analysis")
             analyze_clusters(reduced, color_values)
             
         except Exception as e:
