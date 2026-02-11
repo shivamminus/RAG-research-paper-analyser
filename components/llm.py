@@ -62,8 +62,17 @@ class LLMClient:
         """List available models on the Ollama server."""
         try:
             response = self.client.list()
-            return [model["name"] for model in response.get("models", [])]
-        except Exception:
+            # Handle both old dict format and new object format
+            models = response.models if hasattr(response, 'models') else response.get("models", [])
+            result = []
+            for model in models:
+                if hasattr(model, 'model'):
+                    result.append(model.model)
+                elif isinstance(model, dict) and "name" in model:
+                    result.append(model["name"])
+            return result
+        except Exception as e:
+            print(f"Error listing models: {e}")
             return []
     
     def set_model(self, model: str) -> None:
@@ -150,7 +159,11 @@ Please provide a detailed answer based on the context above. If the context does
                 },
             )
             
-            assistant_message = response["message"]["content"]
+            # Handle both old dict format and new object format
+            if hasattr(response, 'message'):
+                assistant_message = response.message.content
+            else:
+                assistant_message = response["message"]["content"]
             
             # Add to conversation history
             self.conversation_history.append({
@@ -186,7 +199,11 @@ Please provide a detailed answer based on the context above. If the context does
             )
             
             for chunk in stream:
-                content = chunk["message"]["content"]
+                # Handle both old dict format and new object format
+                if hasattr(chunk, 'message'):
+                    content = chunk.message.content
+                else:
+                    content = chunk["message"]["content"]
                 full_response += content
                 yield content
             
@@ -243,12 +260,21 @@ Please provide a detailed answer based on the context above. If the context does
         """Get information about the current model."""
         try:
             info = self.client.show(self.model)
-            return {
-                "model": self.model,
-                "details": info.get("details", {}),
-                "parameters": info.get("parameters", ""),
-                "template": info.get("template", ""),
-            }
+            # Handle both old dict format and new object format
+            if hasattr(info, 'details'):
+                return {
+                    "model": self.model,
+                    "details": info.details if hasattr(info, 'details') else {},
+                    "parameters": info.parameters if hasattr(info, 'parameters') else "",
+                    "template": info.template if hasattr(info, 'template') else "",
+                }
+            else:
+                return {
+                    "model": self.model,
+                    "details": info.get("details", {}),
+                    "parameters": info.get("parameters", ""),
+                    "template": info.get("template", ""),
+                }
         except Exception:
             return {
                 "model": self.model,

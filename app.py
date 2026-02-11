@@ -372,21 +372,31 @@ def generate_embedding_visualization(
     with st.spinner(f"Computing {method} projection..."):
         embeddings_array = np.array(embeddings)
         n_components = 3 if dimensions == "3D" else 2
+        n_samples = len(embeddings)
+        
+        # Check minimum samples for dimensionality reduction
+        if n_samples < 3:
+            st.warning("Need at least 3 documents for visualization. Please upload more documents.")
+            return
         
         try:
             if method == "UMAP":
                 from umap import UMAP
+                n_neighbors = max(2, min(15, n_samples - 1))
+                # Use random init for small datasets to avoid spectral layout issues
+                init_method = 'random' if n_samples < 10 else 'spectral'
                 reducer = UMAP(
                     n_components=n_components,
-                    n_neighbors=min(15, len(embeddings) - 1),
+                    n_neighbors=n_neighbors,
                     min_dist=0.1,
-                    random_state=42
+                    random_state=42,
+                    init=init_method
                 )
                 reduced = reducer.fit_transform(embeddings_array)
                 
             elif method == "t-SNE":
                 from sklearn.manifold import TSNE
-                perplexity = min(30, len(embeddings) - 1)
+                perplexity = max(5, min(30, (n_samples - 1) // 3))
                 reducer = TSNE(
                     n_components=n_components,
                     perplexity=perplexity,

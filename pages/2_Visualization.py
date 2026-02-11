@@ -136,7 +136,7 @@ def main():
     
     # Embedding statistics section
     st.markdown("---")
-    st.markdown(\"### Embedding Statistics\")
+    st.markdown("### Embedding Statistics")
     
     show_embedding_stats(embeddings, metadatas)
 
@@ -144,13 +144,19 @@ def main():
 def generate_visualization(embeddings, documents, metadatas, method, dimensions, color_by, point_size, settings):
     """Generate and display the embedding visualization."""
     n_components = 3 if dimensions == "3D" else 2
+    n_samples = len(embeddings)
+    
+    # Check minimum samples for dimensionality reduction
+    if n_samples < 3:
+        st.warning("Need at least 3 documents for visualization. Please upload more documents.")
+        return
     
     with st.spinner(f"Computing {method} projection ({n_components}D)..."):
         try:
             # Perform dimensionality reduction
             if method == "UMAP":
                 from umap import UMAP
-                n_neighbors = settings.get("n_neighbors", min(15, len(embeddings) - 1))
+                n_neighbors = max(2, settings.get("n_neighbors", min(15, n_samples - 1)))
                 min_dist = settings.get("min_dist", 0.1)
                 
                 reducer = UMAP(
@@ -164,7 +170,7 @@ def generate_visualization(embeddings, documents, metadatas, method, dimensions,
                 
             elif method == "t-SNE":
                 from sklearn.manifold import TSNE
-                perplexity = settings.get("perplexity", min(30, len(embeddings) - 1))
+                perplexity = max(5, settings.get("perplexity", min(30, (n_samples - 1) // 3)))
                 
                 reducer = TSNE(
                     n_components=n_components,
